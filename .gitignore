@@ -1,3 +1,14 @@
+# Virtual environment data
+venv/
+.venv/
+env/
+
+# Python caching
 __pycache__/
-*.venv/
+*.pyc
+
+# Local runtime sqlite database file
+*.db
+
+# Sensitive local configurations
 .env
