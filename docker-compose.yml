@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # 1. Main FastAPI Web Application Container
+  web:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    # Injecting connection pointers directly into the container OS environment layer
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    volumes:
+      - .:/code
+    env_file:
+      - .env
+    depends_on:
+      - redis
+
+  # 2. Asynchronous Background Task Worker Container
+  worker:
+    build: .
+    command: celery -A app.tasks.celery_app worker --loglevel=info
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    volumes:
+      - .:/code
+    env_file:
+      - .env
+    depends_on:
+      - redis
+
+  # 3. Message Broker Network Connection
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
